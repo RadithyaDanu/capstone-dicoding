@@ -1,6 +1,8 @@
 const pool = require('../db');
 const { dashboardQuerySchema } = require('../validators/dashboardQuery');
 
+const n = (v) => (v === null || v === undefined ? 0 : Number(v));
+
 exports.getDashboard = async (req, res) => {
   const { error, value } = dashboardQuerySchema.validate(req.query, { abortEarly: false });
   if (error) {
@@ -26,31 +28,72 @@ exports.getDashboard = async (req, res) => {
     if (channel) { params.push(channel); conds.push(`channel = $${params.length}`); }
     const where = conds.join(' AND ');
 
-    const [kpi, trend, top, bottom] = await Promise.all([
+    const productSql = (order) => `
+      SELECT product_id, product_name, product_category,
+             SUM(orders) AS orders, SUM(gmv_idr) AS gmv, SUM(video_views) AS views
+      FROM marketing_data WHERE ${where}
+      GROUP BY product_id, product_name, product_category
+      ORDER BY SUM(gmv_idr) ${order}, product_id LIMIT 5`;
+
+    const [kpi, trend, byChannel, tiers, top, bottom] = await Promise.all([
       pool.query(
-        `SELECT COUNT(*) AS total_rows, COALESCE(SUM(views),0) AS total_views, COALESCE(SUM(gmv),0) AS total_gmv
+        `SELECT COUNT(*) AS total_rows,
+                COALESCE(SUM(video_views),0) AS total_views,
+                COALESCE(SUM(engagements),0) AS total_engagements,
+                COALESCE(SUM(orders),0) AS total_orders,
+                COALESCE(SUM(gmv_idr),0) AS total_gmv,
+                COALESCE(SUM(campaign_spend_idr),0) AS total_spend,
+                COALESCE(SUM(gmv_idr) FILTER (WHERE campaign_spend_idr > 0),0) AS gmv_from_ads,
+                COALESCE(SUM(affiliate_commission_idr),0) AS total_commission
          FROM marketing_data WHERE ${where}`, params),
       pool.query(
-        `SELECT TO_CHAR(report_date, 'YYYY-MM-DD') AS date, SUM(views) AS views, SUM(gmv) AS gmv
-         FROM marketing_data WHERE ${where} GROUP BY report_date ORDER BY report_date`, params),
+        `SELECT TO_CHAR(report_date, 'YYYY-MM-DD') AS date,
+                SUM(video_views) AS views, SUM(orders) AS orders,
+                SUM(gmv_idr) AS gmv, SUM(campaign_spend_idr) AS spend
+         FROM marketing_data WHERE ${where}
+         GROUP BY report_date ORDER BY report_date`, params),
       pool.query(
-        `SELECT content_id, channel, SUM(views) AS views, SUM(gmv) AS gmv
-         FROM marketing_data WHERE ${where} GROUP BY content_id, channel ORDER BY SUM(gmv) DESC LIMIT 5`, params),
+        `SELECT channel, COUNT(*) AS total_rows, SUM(video_views) AS views,
+                SUM(orders) AS orders, SUM(gmv_idr) AS gmv, SUM(campaign_spend_idr) AS spend
+         FROM marketing_data WHERE ${where}
+         GROUP BY channel ORDER BY SUM(gmv_idr) DESC`, params),
       pool.query(
-        `SELECT content_id, channel, SUM(views) AS views, SUM(gmv) AS gmv
-         FROM marketing_data WHERE ${where} GROUP BY content_id, channel ORDER BY SUM(gmv) ASC LIMIT 5`, params),
+        `SELECT performance_tier AS tier, COUNT(*) AS total
+         FROM marketing_data WHERE ${where} AND performance_tier IS NOT NULL
+         GROUP BY performance_tier ORDER BY performance_tier`, params),
+      pool.query(productSql('DESC'), params),
+      pool.query(productSql('ASC'), params),
     ]);
 
     const filters = { upload_id, start_date: start_date || null, end_date: end_date || null, channel: channel || null };
+    const k = kpi.rows[0];
 
-    if (Number(kpi.rows[0].total_rows) === 0) {
+    if (n(k.total_rows) === 0) {
       return res.json({
         status: 'ok',
-        data: { empty: true, message: 'Tidak ada data pada filter yang dipilih.', filters, kpi: null, trend: [], top: [], bottom: [] },
+        data: {
+          empty: true,
+          message: 'Tidak ada data pada filter yang dipilih.',
+          filters,
+          kpi: null,
+          trend: [],
+          by_channel: [],
+          tier_distribution: [],
+          top_products: [],
+          bottom_products: [],
+        },
       });
     }
 
-    const num = (r) => ({ ...r, views: Number(r.views), gmv: Number(r.gmv) });
+    const totalSpend = n(k.total_spend);
+    const product = (r) => ({
+      product_id: r.product_id,
+      product_name: r.product_name,
+      product_category: r.product_category,
+      orders: n(r.orders),
+      views: n(r.views),
+      gmv: n(r.gmv),
+    });
 
     res.json({
       status: 'ok',
@@ -58,13 +101,23 @@ exports.getDashboard = async (req, res) => {
         empty: false,
         filters,
         kpi: {
-          total_rows: Number(kpi.rows[0].total_rows),
-          total_views: Number(kpi.rows[0].total_views),
-          total_gmv: Number(kpi.rows[0].total_gmv),
+          total_rows: n(k.total_rows),
+          total_views: n(k.total_views),
+          total_engagements: n(k.total_engagements),
+          total_orders: n(k.total_orders),
+          total_gmv: n(k.total_gmv),
+          total_spend: totalSpend,
+          total_commission: n(k.total_commission),
+          roas_ads: totalSpend > 0 ? Number((n(k.gmv_from_ads) / totalSpend).toFixed(2)) : null,
         },
-        trend: trend.rows.map(num),
-        top: top.rows.map(num),
-        bottom: bottom.rows.map(num),
+        trend: trend.rows.map((r) => ({ date: r.date, views: n(r.views), orders: n(r.orders), gmv: n(r.gmv), spend: n(r.spend) })),
+        by_channel: byChannel.rows.map((r) => ({
+          channel: r.channel, total_rows: n(r.total_rows), views: n(r.views),
+          orders: n(r.orders), gmv: n(r.gmv), spend: n(r.spend),
+        })),
+        tier_distribution: tiers.rows.map((r) => ({ tier: r.tier, total: n(r.total) })),
+        top_products: top.rows.map(product),
+        bottom_products: bottom.rows.map(product),
       },
     });
   } catch (err) {
