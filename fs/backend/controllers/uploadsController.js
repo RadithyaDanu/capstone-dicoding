@@ -1,9 +1,31 @@
 const crypto = require('crypto');
 const { parse } = require('csv-parse/sync');
 const pool = require('../db');
-const { REQUIRED_COLUMNS, rowSchema } = require('../validators/marketingRow');
+const { REQUIRED_COLUMNS, CHANNEL_MAP, rowSchema } = require('../validators/marketingRow');
+
+const COLUMNS = [
+  ['record_id', 'text'], ['report_date', 'date'], ['channel', 'text'],
+  ['shopping_event_group', 'text'], ['affiliate_flag', 'smallint'],
+  ['product_id', 'text'], ['product_name', 'text'], ['product_category', 'text'],
+  ['creator_id', 'text'], ['creator_tier', 'text'], ['creator_followers', 'bigint'],
+  ['campaign_spend_idr', 'numeric'], ['video_format', 'text'], ['hook_type', 'text'],
+  ['hook_first_3_seconds_score', 'numeric'], ['video_length_seconds', 'numeric'],
+  ['video_length_bucket', 'text'], ['upload_time_bucket', 'text'],
+  ['video_views', 'bigint'], ['engagements', 'bigint'], ['engagement_rate', 'numeric'],
+  ['product_views', 'bigint'], ['product_clicks', 'bigint'],
+  ['average_watch_time_seconds', 'numeric'], ['average_watch_percentage', 'numeric'],
+  ['orders', 'bigint'], ['gmv_idr', 'numeric'], ['roas', 'numeric'],
+  ['affiliate_commission_idr', 'numeric'], ['performance_tier', 'text'],
+];
+
+const NAMES = COLUMNS.map(([n]) => n).join(', ');
+const RECORDSET = COLUMNS.map(([n, t]) => `${n} ${t}`).join(', ');
+const INSERT_SQL = `INSERT INTO marketing_data (upload_id, ${NAMES})
+  SELECT $2::int, ${NAMES} FROM jsonb_to_recordset($1::jsonb) AS t(${RECORDSET})`;
 
 exports.createUpload = async (req, res) => {
+  const startedAt = Date.now();
+
   if (!req.file) {
     return res.status(400).json({ status: 'error', code: 'FILE_REQUIRED', message: 'File CSV wajib diunggah (field: file).' });
   }
@@ -36,7 +58,7 @@ exports.createUpload = async (req, res) => {
         errors.push({ baris: i + 2, pesan: error.details.map((d) => d.message) });
       }
     } else {
-      cleaned.push(value);
+      cleaned.push({ ...value, report_date: value.date, channel: CHANNEL_MAP[value.marketing_channel] });
     }
   });
 
@@ -55,31 +77,32 @@ exports.createUpload = async (req, res) => {
   try {
     await client.query('BEGIN');
     const up = await client.query(
-      'INSERT INTO uploads (filename, file_hash, row_count) VALUES ($1, $2, $3) RETURNING id, created_at',
+      'INSERT INTO uploads (filename, file_hash, row_count) VALUES ($1, $2, $3) RETURNING id',
       [req.file.originalname, fileHash, cleaned.length]
     );
     const uploadId = up.rows[0].id;
 
-    const CHUNK = 500;
+    const CHUNK = 5000;
     for (let i = 0; i < cleaned.length; i += CHUNK) {
-      const chunk = cleaned.slice(i, i + CHUNK);
-      const values = [];
-      const placeholders = chunk.map((r, idx) => {
-        const { report_date, channel, content_id, views, gmv, ...extra } = r;
-        const b = idx * 7;
-        values.push(uploadId, report_date, channel, content_id, views, gmv, JSON.stringify(extra));
-        return `($${b + 1},$${b + 2},$${b + 3},$${b + 4},$${b + 5},$${b + 6},$${b + 7})`;
+      const payload = cleaned.slice(i, i + CHUNK).map((r) => {
+        const o = {};
+        for (const [name] of COLUMNS) {
+          if (r[name] !== undefined) o[name] = r[name];
+        }
+        return o;
       });
-      await client.query(
-        `INSERT INTO marketing_data (upload_id, report_date, channel, content_id, views, gmv, extra) VALUES ${placeholders.join(',')}`,
-        values
-      );
+      await client.query(INSERT_SQL, [JSON.stringify(payload), uploadId]);
     }
 
     await client.query('COMMIT');
     res.status(201).json({
       status: 'ok',
-      data: { upload_id: uploadId, filename: req.file.originalname, row_count: cleaned.length },
+      data: {
+        upload_id: uploadId,
+        filename: req.file.originalname,
+        row_count: cleaned.length,
+        duration_ms: Date.now() - startedAt,
+      },
     });
   } catch (err) {
     await client.query('ROLLBACK');
