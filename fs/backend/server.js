@@ -24,6 +24,8 @@ app.get('/api/v1/health/db', async (req, res) => {
 
 app.use('/api/v1/uploads', require('./routes/uploads'));
 app.use('/api/v1/dashboard', require('./routes/dashboard'));
+app.use('/api/v1/classify', require('./routes/classify'));
+app.use('/api/v1/insights', require('./routes/insights'));
 
 // Penanganan error (format file salah, file terlalu besar, dll.)
 app.use((err, req, res, next) => {

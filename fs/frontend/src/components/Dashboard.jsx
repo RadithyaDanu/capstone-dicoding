@@ -9,6 +9,9 @@ import {
   fmtCompact, fmtDay, fmtIDR, fmtIDRFull, fmtNum,
 } from '../lib/format'
 import { ErrorBox, Panel, Spinner } from './ui'
+import ClassificationPanel from './ClassificationPanel'
+import PredictForm from './PredictForm'
+import InsightsPanel from './InsightsPanel'
 
 const METRICS = {
   gmv: { label: 'GMV', money: true },
@@ -192,7 +195,7 @@ export default function Dashboard({ uploadId, onBack }) {
               </ResponsiveContainer>
             </Panel>
 
-            <Panel title="Sebaran tingkat performa konten" className="lg:col-span-2">
+            <Panel title="Sebaran label performa di dataset" className="lg:col-span-2">
               {tiers.length === 0 ? (
                 <p className="text-sm text-muted">Data ini tidak punya label performa (High/Medium/Low).</p>
               ) : (
@@ -226,16 +229,11 @@ export default function Dashboard({ uploadId, onBack }) {
             <Panel title="5 produk dengan GMV terendah"><ProductTable rows={data.bottom_products} /></Panel>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ComingSoon
-              title="Klasifikasi performa konten"
-              text="Label High, Medium, dan Low per konten akan tampil di sini setelah layanan model siap."
-            />
-            <ComingSoon
-              title="Ringkasan dan rekomendasi AI"
-              text="Ringkasan temuan dan saran langkah awal akan tampil di sini setelah layanan Generative AI terhubung."
-            />
-          </div>
+          <ClassificationPanel uploadId={uploadId} filters={filters} />
+
+          <InsightsPanel uploadId={uploadId} filters={filters} />
+
+          <PredictForm />
         </div>
       )}
     </div>
@@ -291,14 +289,5 @@ function ProductTable({ rows }) {
         </tbody>
       </table>
     </div>
-  )
-}
-
-function ComingSoon({ title, text }) {
-  return (
-    <section className="rounded-lg border border-dashed border-line bg-white/60 p-4">
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-muted">{text}</p>
-    </section>
   )
 }
