@@ -15,6 +15,25 @@ export const uploadCsv = (file, onUploadProgress) => {
   return api.post('/uploads', form, { timeout: 120000, onUploadProgress }).then((r) => r.data.data)
 }
 
+// Klasifikasi performa konten lewat model (backend meneruskan ke layanan FastAPI).
+// Timeout panjang karena layanan model gratisan bisa perlu "bangun" dulu.
+export const runClassification = (body) =>
+  api.post('/classify', body, { timeout: 180000 }).then((r) => r.data.data)
+
+// Prediksi satu konten dari form manual (views_per_follower dihitung model, jangan dikirim)
+export const predictContent = (body) =>
+  api.post('/classify/predict', body, { timeout: 120000 }).then((r) => r.data.data)
+
+// Ringkasan + rekomendasi Gen AI. Timeout panjang karena model AI bisa lambat atau layanan baru bangun.
+export const runInsights = (body) =>
+  api.post('/insights', body, { timeout: 180000 }).then((r) => r.data.data)
+
+export const getInsights = (uploadId) =>
+  api.get('/insights', { params: { upload_id: uploadId } }).then((r) => r.data.data)
+
+export const getClassification = (uploadId) =>
+  api.get('/classify', { params: { upload_id: uploadId } }).then((r) => r.data.data)
+
 export const getDashboard = (params) => api.get('/dashboard', { params }).then((r) => r.data.data)
 
 // Ubah error axios jadi bentuk yang gampang ditampilkan
