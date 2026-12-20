@@ -1,0 +1,13 @@
+# Versi scikit-learn & xgboost HARUS sama dengan lingkungan training (model.joblib dilatih dengan
+# scikit-learn 1.6.1 dan xgboost 2.1.x). Versi lain: gagal dimuat atau peringatan "older version".
+# Python yang diuji: 3.13 (3.11-3.13 seharusnya aman).
+scikit-learn==1.6.1
+xgboost==2.1.4
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+pydantic>=2.7,<3
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+joblib>=1.4
+google-genai>=3.0
