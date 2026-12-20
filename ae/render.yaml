@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: firaza-model-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODELS
+        value: gemini-3.8-flash,gemini-3.5-flash-lite
+      - key: INSIGHT_CACHE_TTL
+        value: "3600"

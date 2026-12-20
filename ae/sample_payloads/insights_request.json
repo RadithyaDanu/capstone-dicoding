@@ -1,0 +1,309 @@
+{
+  "period": {
+    "start": "2025-11-01",
+    "end": "2025-11-30"
+  },
+  "channel": "Semua kanal",
+  "metrics": {
+    "content_count": 14182,
+    "video_views": 360534351,
+    "orders": 504642,
+    "gmv_idr": 97958289500,
+    "engagement_rate": 14.05,
+    "campaign_spend_idr": 1654120183
+  },
+  "breakdowns": [
+    {
+      "dimension": "marketing_channel",
+      "rows": [
+        {
+          "name": "Ads",
+          "values": {
+            "content_count": 1422,
+            "video_views": 36094509,
+            "orders": 51665,
+            "gmv_idr": 10260270000,
+            "engagement_rate": 14.21
+          }
+        },
+        {
+          "name": "Affiliate",
+          "values": {
+            "content_count": 8204,
+            "video_views": 207982497,
+            "orders": 294935,
+            "gmv_idr": 57035775500,
+            "engagement_rate": 14.0
+          }
+        },
+        {
+          "name": "Seller Content",
+          "values": {
+            "content_count": 4556,
+            "video_views": 116457345,
+            "orders": 158042,
+            "gmv_idr": 30662244000,
+            "engagement_rate": 14.1
+          }
+        }
+      ]
+    },
+    {
+      "dimension": "creator_tier",
+      "rows": [
+        {
+          "name": "Macro",
+          "values": {
+            "content_count": 2108,
+            "video_views": 105493918,
+            "orders": 147236,
+            "gmv_idr": 28407324000,
+            "engagement_rate": 6.27
+          }
+        },
+        {
+          "name": "Mega",
+          "values": {
+            "content_count": 695,
+            "video_views": 50172240,
+            "orders": 70242,
+            "gmv_idr": 13615169500,
+            "engagement_rate": 3.64
+          }
+        },
+        {
+          "name": "Micro",
+          "values": {
+            "content_count": 4236,
+            "video_views": 73274232,
+            "orders": 101584,
+            "gmv_idr": 19861533000,
+            "engagement_rate": 15.64
+          }
+        },
+        {
+          "name": "Mid-Tier",
+          "values": {
+            "content_count": 3606,
+            "video_views": 120974435,
+            "orders": 170522,
+            "gmv_idr": 33173049500,
+            "engagement_rate": 9.43
+          }
+        },
+        {
+          "name": "Nano",
+          "values": {
+            "content_count": 3537,
+            "video_views": 10619526,
+            "orders": 15058,
+            "gmv_idr": 2901213500,
+            "engagement_rate": 23.54
+          }
+        }
+      ]
+    },
+    {
+      "dimension": "video_format",
+      "rows": [
+        {
+          "name": "Before & After",
+          "values": {
+            "content_count": 1059,
+            "video_views": 26561250,
+            "orders": 36357,
+            "gmv_idr": 6971941000,
+            "engagement_rate": 14.13
+          }
+        },
+        {
+          "name": "Comedy",
+          "values": {
+            "content_count": 1007,
+            "video_views": 26657089,
+            "orders": 38779,
+            "gmv_idr": 7411014500,
+            "engagement_rate": 13.9
+          }
+        },
+        {
+          "name": "Comparison",
+          "values": {
+            "content_count": 988,
+            "video_views": 23901094,
+            "orders": 33137,
+            "gmv_idr": 6378195000,
+            "engagement_rate": 14.33
+          }
+        },
+        {
+          "name": "Lifestyle",
+          "values": {
+            "content_count": 1009,
+            "video_views": 24833156,
+            "orders": 36357,
+            "gmv_idr": 7078118000,
+            "engagement_rate": 13.9
+          }
+        },
+        {
+          "name": "Other",
+          "values": {
+            "content_count": 1006,
+            "video_views": 26220149,
+            "orders": 38093,
+            "gmv_idr": 7509349000,
+            "engagement_rate": 13.75
+          }
+        },
+        {
+          "name": "Problem-Solution",
+          "values": {
+            "content_count": 1058,
+            "video_views": 26510715,
+            "orders": 36634,
+            "gmv_idr": 7091914000,
+            "engagement_rate": 13.97
+          }
+        },
+        {
+          "name": "Product Demo",
+          "values": {
+            "content_count": 1033,
+            "video_views": 26101437,
+            "orders": 35132,
+            "gmv_idr": 6790887500,
+            "engagement_rate": 13.73
+          }
+        },
+        {
+          "name": "Reaction",
+          "values": {
+            "content_count": 979,
+            "video_views": 24321341,
+            "orders": 34500,
+            "gmv_idr": 6660736000,
+            "engagement_rate": 14.56
+          }
+        },
+        {
+          "name": "Review",
+          "values": {
+            "content_count": 1008,
+            "video_views": 26183950,
+            "orders": 36401,
+            "gmv_idr": 6969154000,
+            "engagement_rate": 14.31
+          }
+        },
+        {
+          "name": "Storytelling",
+          "values": {
+            "content_count": 1037,
+            "video_views": 25281688,
+            "orders": 36136,
+            "gmv_idr": 6913328000,
+            "engagement_rate": 14.64
+          }
+        },
+        {
+          "name": "Testimonial",
+          "values": {
+            "content_count": 1002,
+            "video_views": 27189303,
+            "orders": 37508,
+            "gmv_idr": 7422876500,
+            "engagement_rate": 13.75
+          }
+        },
+        {
+          "name": "Trend",
+          "values": {
+            "content_count": 1054,
+            "video_views": 27119313,
+            "orders": 39662,
+            "gmv_idr": 7617501500,
+            "engagement_rate": 13.97
+          }
+        },
+        {
+          "name": "Tutorial",
+          "values": {
+            "content_count": 942,
+            "video_views": 25253094,
+            "orders": 34210,
+            "gmv_idr": 6655586500,
+            "engagement_rate": 13.44
+          }
+        },
+        {
+          "name": "Unboxing",
+          "values": {
+            "content_count": 1000,
+            "video_views": 24400772,
+            "orders": 31736,
+            "gmv_idr": 6487688000,
+            "engagement_rate": 14.32
+          }
+        }
+      ]
+    }
+  ],
+  "classification": {
+    "Low": 4812,
+    "Medium": 4727,
+    "High": 4643
+  },
+  "top_items": [
+    {
+      "name": "Hampers Lebaran Family Royal Box - Storytelling (Mega)",
+      "values": {
+        "gmv_idr": 302737500,
+        "orders": 975,
+        "engagement_rate": 5.84
+      }
+    },
+    {
+      "name": "Hampers Lebaran Couple Sajadah & Tasbih - Testimonial (Macro)",
+      "values": {
+        "gmv_idr": 182407500,
+        "orders": 737,
+        "engagement_rate": 5.06
+      }
+    },
+    {
+      "name": "Hampers Lebaran Family Royal Box - Review (Macro)",
+      "values": {
+        "gmv_idr": 159000000,
+        "orders": 500,
+        "engagement_rate": 6.9
+      }
+    }
+  ],
+  "bottom_items": [
+    {
+      "name": "Handuk Couple Bordir Premium Box - Before & After (Mega)",
+      "values": {
+        "gmv_idr": 1672500,
+        "orders": 15,
+        "engagement_rate": 0.64
+      }
+    },
+    {
+      "name": "Sajadah Travel Pouch Bordir Custom - Product Demo (Mega)",
+      "values": {
+        "gmv_idr": 11859000,
+        "orders": 134,
+        "engagement_rate": 0.65
+      }
+    },
+    {
+      "name": "Sajadah Travel Pouch Bordir Custom - Storytelling (Mega)",
+      "values": {
+        "gmv_idr": 2697000,
+        "orders": 31,
+        "engagement_rate": 0.67
+      }
+    }
+  ]
+}

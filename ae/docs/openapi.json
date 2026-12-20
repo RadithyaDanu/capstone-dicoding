@@ -1,0 +1,1043 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Firaza Model API",
+    "description": "Klasifikasi performa konten TikTok Shop (**High / Medium / Low**) untuk UMKM Firaza.\n\nBackend mengirim kolom mentah dari laporan; fitur turunan (mis. `views_per_follower`) dihitung di sini. Semua field wajib & tidak boleh null; nilai tidak valid ditolak dengan **HTTP 422**.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/insights": {
+      "post": {
+        "tags": [
+          "Gen AI"
+        ],
+        "summary": "Create Insight",
+        "description": "Buat ringkasan dan rekomendasi dari data dashboard + hasil klasifikasi.\n\nSemua angka dihitung oleh server dan diverifikasi pada narasi; narasi dengan angka di luar data ditolak.",
+        "operationId": "create_insight_insights_post",
+        "parameters": [
+          {
+            "name": "fallback_on_error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "True: bila Gemini gagal, kembalikan ringkasan template (HTTP 200, lihat `notice`/`llm_error`). False: kembalikan error HTTP.",
+              "default": true,
+              "title": "Fallback On Error"
+            },
+            "description": "True: bila Gemini gagal, kembalikan ringkasan template (HTTP 200, lihat `notice`/`llm_error`). False: kembalikan error HTTP."
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wajib bila API_KEY diset di server",
+              "title": "X-Api-Key"
+            },
+            "description": "Wajib bila API_KEY diset di server"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key salah"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          },
+          "429": {
+            "description": "Kuota LLM habis (hanya bila fallback_on_error=false)"
+          },
+          "502": {
+            "description": "Gemini bermasalah (hanya bila fallback_on_error=false)"
+          }
+        }
+      }
+    },
+    "/insights/status": {
+      "get": {
+        "tags": [
+          "Gen AI"
+        ],
+        "summary": "Insights Status",
+        "description": "Status konfigurasi Gen AI (tanpa membocorkan API key).",
+        "operationId": "insights_status_insights_status_get",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wajib bila API_KEY diset di server",
+              "title": "X-Api-Key"
+            },
+            "description": "Wajib bila API_KEY diset di server"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model/info": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Model Info",
+        "description": "Fitur yang dibutuhkan, label, kategori yang dikenal model, dan metrik uji.",
+        "operationId": "model_info_model_info_get",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wajib bila API_KEY diset di server",
+              "title": "X-Api-Key"
+            },
+            "description": "Wajib bila API_KEY diset di server"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "Prediction"
+        ],
+        "summary": "Predict",
+        "description": "Klasifikasikan **satu** konten.",
+        "operationId": "predict_predict_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wajib bila API_KEY diset di server",
+              "title": "X-Api-Key"
+            },
+            "description": "Wajib bila API_KEY diset di server"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/predict/batch": {
+      "post": {
+        "tags": [
+          "Prediction"
+        ],
+        "summary": "Predict Batch",
+        "description": "Klasifikasikan **banyak** konten sekaligus. Jika satu record tidak valid, seluruh request ditolak (422)\ndan `detail[].loc` menunjukkan indeks record yang bermasalah.",
+        "operationId": "predict_batch_predict_batch_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wajib bila API_KEY diset di server",
+              "title": "X-Api-Key"
+            },
+            "description": "Wajib bila API_KEY diset di server"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchPredictionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchPredictionInput": {
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionInput"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Records",
+            "description": "1 sampai 5000 record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "title": "BatchPredictionInput"
+      },
+      "BatchResponse": {
+        "properties": {
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Summary",
+            "description": "Jumlah record per label"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionResult"
+            },
+            "type": "array",
+            "title": "Results",
+            "description": "Urutan sama dengan input"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_name",
+          "count",
+          "summary",
+          "results"
+        ],
+        "title": "BatchResponse"
+      },
+      "Breakdown": {
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Dimension",
+            "description": "mis. marketing_channel, video_format, creator_tier"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/NamedValues"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dimension",
+          "rows"
+        ],
+        "title": "Breakdown"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "FactOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "FactOut"
+      },
+      "Finding": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Temuan 1-2 kalimat. Angka disalin persis dari FAKTA."
+          },
+          "fact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Fact Ids",
+            "description": "ID fakta pendukung, mis. [\"F3\"]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "fact_ids"
+        ],
+        "title": "Finding"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "model_loaded": {
+            "type": "boolean",
+            "title": "Model Loaded"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_loaded",
+          "model_name",
+          "scenario",
+          "api_version"
+        ],
+        "title": "HealthResponse"
+      },
+      "InsightRequest": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Channel",
+            "description": "Filter kanal yang aktif di dashboard",
+            "default": "Semua kanal"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "maxProperties": 30,
+            "minProperties": 1,
+            "title": "Metrics",
+            "description": "Total keseluruhan, mis. video_views, orders, gmv_idr"
+          },
+          "breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/Breakdown"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Breakdowns"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "High",
+                    "Medium",
+                    "Low"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification",
+            "description": "Jumlah konten per label hasil model /predict"
+          },
+          "top_items": {
+            "items": {
+              "$ref": "#/components/schemas/NamedValues"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Top Items"
+          },
+          "bottom_items": {
+            "items": {
+              "$ref": "#/components/schemas/NamedValues"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Bottom Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "metrics"
+        ],
+        "title": "InsightRequest"
+      },
+      "InsightResponse": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "gemini",
+              "template"
+            ],
+            "title": "Source"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "default": false
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "key_findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Key Findings"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caveats"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactOut"
+            },
+            "type": "array",
+            "title": "Facts",
+            "description": "Dasar angka; tampilkan sebagai 'sumber data' di UI"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationInfo"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice",
+            "description": "Pesan untuk pengguna bila narasi bukan dari AI atau ada masalah"
+          },
+          "llm_error": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Error"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Label High/Medium/Low dihasilkan model dari metrik engagement dan menggambarkan keterkaitan, bukan sebab-akibat. Angka pada narasi diverifikasi terhadap data dashboard."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "generated_at",
+          "summary",
+          "key_findings",
+          "recommendations",
+          "caveats",
+          "facts",
+          "validation"
+        ],
+        "title": "InsightResponse"
+      },
+      "NamedValues": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "minProperties": 1,
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "values"
+        ],
+        "title": "NamedValues"
+      },
+      "Period": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Period"
+      },
+      "PredictionInput": {
+        "properties": {
+          "shopping_event_group": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Shopping Event Group",
+            "description": "Kategori (dikenal model: Black Friday, Cyber Monday, Momen Akhir Tahun, Reguler)"
+          },
+          "marketing_channel": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Marketing Channel",
+            "description": "Kategori (dikenal model: Ads, Affiliate, Seller Content)"
+          },
+          "product_category": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Product Category",
+            "description": "Kategori (dikenal model: Gift Set, Hampers Lebaran, Handuk Bordir, Sajadah Custom)"
+          },
+          "creator_tier": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Creator Tier",
+            "description": "Kategori (dikenal model: Macro, Mega, Micro, Mid-Tier, Nano)"
+          },
+          "video_format": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Video Format",
+            "description": "Kategori (dikenal model: Before & After, Comedy, Comparison, Lifestyle, Other, Problem-Solution, Product Demo, Reaction, Review, Storytelling, Testimonial, Trend, Tutorial, Unboxing)"
+          },
+          "hook_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Hook Type",
+            "description": "Kategori (dikenal model: Before & After, Challenge, Comparison, Curiosity, Demonstration, Discount, Problem, Product Reveal, Question, Shock, Social Proof, Story, Trend, Urgency)"
+          },
+          "upload_time_bucket": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Upload Time Bucket",
+            "description": "Kategori (dikenal model: 00:00-05:59, 06:00-11:59, 12:00-15:59, 16:00-18:59, 19:00-23:59)"
+          },
+          "creator_followers": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Creator Followers",
+            "description": "Numerik (bilangan bulat)"
+          },
+          "campaign_spend_idr": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Campaign Spend Idr",
+            "description": "Numerik (bilangan bulat)"
+          },
+          "video_length_seconds": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Video Length Seconds",
+            "description": "Numerik (bilangan bulat)"
+          },
+          "video_views": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Video Views",
+            "description": "Numerik (bilangan bulat)"
+          },
+          "engagement_rate": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Engagement Rate",
+            "description": "Numerik"
+          },
+          "product_views": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Product Views",
+            "description": "Numerik (bilangan bulat)"
+          },
+          "product_clicks": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Product Clicks",
+            "description": "Numerik (bilangan bulat)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shopping_event_group",
+          "marketing_channel",
+          "product_category",
+          "creator_tier",
+          "video_format",
+          "hook_type",
+          "upload_time_bucket",
+          "creator_followers",
+          "campaign_spend_idr",
+          "video_length_seconds",
+          "video_views",
+          "engagement_rate",
+          "product_views",
+          "product_clicks"
+        ],
+        "title": "PredictionInput",
+        "examples": [
+          {
+            "campaign_spend_idr": 0,
+            "creator_followers": 761,
+            "creator_tier": "Nano",
+            "engagement_rate": 12.09,
+            "hook_type": "Before & After",
+            "marketing_channel": "Seller Content",
+            "product_category": "Hampers Lebaran",
+            "product_clicks": 21,
+            "product_views": 165,
+            "shopping_event_group": "Reguler",
+            "upload_time_bucket": "16:00-18:59",
+            "video_format": "Product Demo",
+            "video_length_seconds": 180,
+            "video_views": 1166
+          }
+        ]
+      },
+      "PredictionResult": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Kelas prediksi: High / Medium / Low"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "description": "Probabilitas kelas terpilih (0-1)"
+          },
+          "probabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probabilities",
+            "description": "Probabilitas tiap kelas"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Catatan non-fatal, mis. kategori baru"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence",
+          "probabilities"
+        ],
+        "title": "PredictionResult"
+      },
+      "Recommendation": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "Tindakan konkret yang bisa dilakukan"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale",
+            "description": "Alasan berbasis fakta; angka disalin persis dari FAKTA"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "tinggi",
+              "sedang",
+              "rendah"
+            ],
+            "title": "Priority"
+          },
+          "fact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Fact Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "rationale",
+          "priority",
+          "fact_ids"
+        ],
+        "title": "Recommendation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationInfo": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "ungrounded_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ungrounded Numbers"
+          },
+          "unknown_fact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown Fact Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "attempts"
+        ],
+        "title": "ValidationInfo"
+      }
+    }
+  }
+}
