@@ -1,0 +1,92 @@
+{
+  "scenario": "early_signal",
+  "model_name": "XGBoost",
+  "imbalance_strategy": "class_weight",
+  "seed": 42,
+  "features": [
+    "shopping_event_group",
+    "marketing_channel",
+    "product_category",
+    "creator_tier",
+    "video_format",
+    "hook_type",
+    "upload_time_bucket",
+    "creator_followers",
+    "campaign_spend_idr",
+    "video_length_seconds",
+    "video_views",
+    "engagement_rate",
+    "product_views",
+    "product_clicks",
+    "views_per_follower"
+  ],
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "excluded_leakage_columns": [
+    "hook_first_3_seconds_score",
+    "average_watch_time_seconds",
+    "average_watch_percentage",
+    "month",
+    "views_per_follower",
+    "day_of_week",
+    "affiliate_flag",
+    "product_views",
+    "video_length_bucket",
+    "product_clicks",
+    "orders",
+    "gmv_idr",
+    "roas",
+    "affiliate_commission_idr"
+  ],
+  "test_metrics": {
+    "accuracy": 0.9131,
+    "f1_macro": 0.9136
+  },
+  "comparison": [
+    {
+      "model": "HistGradientBoosting",
+      "cv_f1_macro": 0.903,
+      "train_f1_macro": 0.9466,
+      "test_accuracy": 0.9156,
+      "test_precision_macro": 0.9164,
+      "test_recall_macro": 0.9159,
+      "test_f1_macro": 0.9161,
+      "train_sec": 56.3719,
+      "gap_train_test_f1": 0.0305
+    },
+    {
+      "model": "XGBoost",
+      "cv_f1_macro": 0.9057,
+      "train_f1_macro": 0.9576,
+      "test_accuracy": 0.9131,
+      "test_precision_macro": 0.914,
+      "test_recall_macro": 0.9134,
+      "test_f1_macro": 0.9136,
+      "train_sec": 33.3261,
+      "gap_train_test_f1": 0.044
+    },
+    {
+      "model": "RandomForest",
+      "cv_f1_macro": 0.8764,
+      "train_f1_macro": 0.9516,
+      "test_accuracy": 0.8909,
+      "test_precision_macro": 0.8927,
+      "test_recall_macro": 0.8912,
+      "test_f1_macro": 0.8917,
+      "train_sec": 94.7499,
+      "gap_train_test_f1": 0.0599
+    }
+  ],
+  "best_params": {
+    "subsample": 0.9,
+    "min_child_weight": 5,
+    "max_depth": 8,
+    "learning_rate": 0.06,
+    "colsample_bytree": 0.9
+  },
+  "n_train": 78225,
+  "n_test": 19820
+}
